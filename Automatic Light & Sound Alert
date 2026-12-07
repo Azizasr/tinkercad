@@ -1,0 +1,22 @@
+void setup() {
+  pinMode(10, OUTPUT); // Пьезоэлемент (зуммер)
+  pinMode(6, OUTPUT);  // Светодиод
+  pinMode(A0, INPUT);  // Фоторезистор
+  Serial.begin(9600);
+}
+
+void loop() {
+  int lightread = analogRead(A0);
+  Serial.println(lightread);
+
+  // Если темно (значение меньше 300) — включаем светодиод и звук
+  if (lightread < 300) {
+    digitalWrite(6, HIGH);
+    tone(10, 777);
+  } else {
+    digitalWrite(6, LOW);
+    noTone(10);
+  }
+
+  delay(200); // Небольшая задержка для стабильности
+}
