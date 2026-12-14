@@ -1,0 +1,46 @@
+// Пины датчиков
+const int tempPin = A0;    // Датчик температуры TMP36
+const int lightPin = A1;   // Фоторезистор (LDR)
+
+// Пины исполнительных устройств
+const int ledPin = 8;      // Светодиод
+const int buzzerPin = 9;   // Зуммер
+
+// Пороговые значения
+const float tempThreshold = 30.0; // Порог температуры (в °C)
+const int lightThreshold = 300;   // Порог освещённости (0-1023)
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  
+  // Запуск Serial Monitor
+  Serial.begin(9600);
+}
+
+void loop() {
+  // 1. Считывание и расчёт температуры (для TMP36)
+  int tempReading = analogRead(tempPin);
+  float voltage = tempReading * (5.0 / 1023.0);
+  float temp = (voltage - 0.5) * 100.0; // Перевод напряжения в градусы Цельсия
+
+  // 2. Считывание освещённости
+  int lightValue = analogRead(lightPin);
+
+  // 3. Вывод данных в Serial Monitor (и формат для Serial Plotter)
+  Serial.print("Temperature:");
+  Serial.print(temp);
+  Serial.print(" C, Light:");
+  Serial.println(lightValue);
+
+  // 4. Проверка условий сигнализации
+  if (temp > tempThreshold || lightValue < lightThreshold) {
+    digitalWrite(ledPin, HIGH);    // Включить светодиод
+    digitalWrite(buzzerPin, HIGH); // Включить зуммер (или tone(buzzerPin, 1000))
+  } else {
+    digitalWrite(ledPin, LOW);     // Выключить светодиод
+    digitalWrite(buzzerPin, LOW);  // Выключить зуммер (или noTone(buzzerPin))
+  }
+
+  delay(500); // Пауза 0.5 секунды для удобства чтения
+}
