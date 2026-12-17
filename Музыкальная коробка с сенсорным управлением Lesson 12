@@ -1,0 +1,40 @@
+// C++ code// Пины подключения по вашей схеме
+const int touchPin = 2;   // Кнопка / сенсор касания (D2)
+const int buzzerPin = 11; // Пьезозуммер (D11)
+const int ledPin = 12;    // Светодиод (D12)
+
+// Ноты мелодии (До, Ре, Ми, Фа, Соль, Ля, Си)
+int melody[] = { 262, 294, 330, 349, 392, 440, 494 };
+int noteCount = 7;
+
+void setup() {
+  pinMode(touchPin, INPUT);
+  pinMode(buzzerPin, OUTPUT);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  // Проверяем, нажата ли кнопка (сработал ли сенсор)
+  if (digitalRead(touchPin) == HIGH) {
+    
+    // Проигрываем мелодию по нотам
+    for (int i = 0; i < noteCount; i++) {
+      // Если кнопку отпустили во время игры — прерываем мелодию
+      if (digitalRead(touchPin) == LOW) {
+        break;
+      }
+      
+      digitalWrite(ledPin, HIGH);          // Включаем светодиод
+      tone(buzzerPin, melody[i], 250);     // Играем ноту 250 мс
+      delay(150);
+      digitalWrite(ledPin, LOW);           // Выключаем светодиод (мигание)
+      delay(150);
+    }
+    
+    noTone(buzzerPin); // Выключаем звук после цикла
+  } else {
+    // В покое светодиод и звук выключены
+    digitalWrite(ledPin, LOW);
+    noTone(buzzerPin);
+  }
+}
