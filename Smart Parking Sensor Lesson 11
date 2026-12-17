@@ -1,0 +1,68 @@
+// Назначение пинов
+const int trigPin = 9;
+const int echoPin = 10;
+
+const int redPin = 3;
+const int greenPin = 5;
+const int bluePin = 6;
+
+const int buzzerPin = 11;
+
+void setup() {
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  pinMode(redPin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+  pinMode(bluePin, OUTPUT);
+
+  pinMode(buzzerPin, OUTPUT);
+
+  Serial.begin(9600); // Для просмотра расстояния в Мониторе порта
+}
+
+void loop() {
+  // 1. Отправляем ультразвуковой импульс
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // 2. Измеряем время возврата эха и вычисляем расстояние в см
+  long duration = pulseIn(echoPin, HIGH);
+  int distance = duration * 0.034 / 2;
+
+  Serial.print("Расстояние: ");
+  Serial.print(distance);
+  Serial.println(" см");
+
+  // 3. Проверяем зоны расстояния и управляем RGB-светодиодом и зуммером
+  if (distance > 30) {
+    // БЕЗОПАСНАЯ ЗОНА (> 30 см): Зелёный свет, зуммер выключен
+    setColor(0, 255, 0);
+    noTone(buzzerPin);
+  } 
+  else if (distance <= 30 && distance > 15) {
+    // ЗОНА ВНИМАНИЯ (16–30 см): Жёлтый свет (Красный + Зелёный), прерывистый сигнал
+    setColor(255, 255, 0);
+    tone(buzzerPin, 1000);
+    delay(150);
+    noTone(buzzerPin);
+    delay(300);
+  } 
+  else {
+    // ОПАСНАЯ ЗОНА (<= 15 см): Красный свет, непрерывный сигнал тревоги
+    setColor(255, 0, 0);
+    tone(buzzerPin, 2000);
+  }
+
+  delay(50);
+}
+
+// Функция для настройки цвета RGB (значения от 0 до 255)
+void setColor(int redValue, int greenValue, int blueValue) {
+  analogWrite(redPin, redValue);
+  analogWrite(greenPin, greenValue);
+  analogWrite(bluePin, blueValue);
+}
