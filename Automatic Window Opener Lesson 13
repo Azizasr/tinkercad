@@ -1,0 +1,46 @@
+#include <Servo.h>
+
+Servo windowServo;
+
+// Настройка пинов
+const int tempPin = A0;    // Датчик температуры TMP36
+const int servoPin = 9;    // Сервомотор
+const int ledPin = 13;     // Пин светодиода
+
+// Порог температуры
+const float tempThreshold = 28.0;
+
+void setup() {
+  windowServo.attach(servoPin);
+  windowServo.write(0);          // Окно закрыто при старте
+  
+  pinMode(ledPin, OUTPUT);       // Настраиваем пин светодиода как выход
+  digitalWrite(ledPin, LOW);     // Изначально светодиод выключен
+  
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Считываем и рассчитываем температуру
+  int rawValue = analogRead(tempPin);
+  float voltage = rawValue * (5.0 / 1023.0);
+  float temperature = (voltage - 0.5) * 100.0;
+
+  Serial.print("Температура: ");
+  Serial.print(temperature);
+  Serial.println(" C");
+
+  // Проверяем порог
+  if (temperature > tempThreshold) {
+    windowServo.write(90);       // Открываем окно
+    digitalWrite(ledPin, HIGH);  // Включаем светодиод
+    Serial.println("Статус: Жарко! Окно ОТКРЫТО (90°), светодиод ВКЛ");
+  } else {
+    windowServo.write(0);        // Закрываем окно
+    digitalWrite(ledPin, LOW);   // Выключаем светодиод
+    Serial.println("Статус: Норма. Окно ЗАКРЫТО (0°), светодиод ВЫКЛ");
+  }
+
+  delay(400); // Пауза 0.4 сек
+}
+
