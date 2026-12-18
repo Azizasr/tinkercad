@@ -1,0 +1,89 @@
+#include <Servo.h>
+
+int output1Value = 0;
+int sen1Value = 0;
+int sen2Value = 0;
+
+int const gas_sensor = A1;
+int const LDR = A0;
+int const temp_sensor = A2;   // Датчик температуры TMP36
+int const water_sensor = A3;  // Датчик влажности (утечки воды)
+
+int limit = 400;              // Порог срабатывания газа
+int waterLimit = 300;         // Порог срабатывания протечки воды
+float tempFanLimit = 30.0;    // Температура для включения вентилятора (°C)
+float tempAlarmLimit = 55.0;  // Температура для включения сирены (°C)
+
+long readUltrasonicDistance(int triggerPin, int echoPin)
+{
+  pinMode(triggerPin, OUTPUT);
+  digitalWrite(triggerPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(triggerPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(triggerPin, LOW);
+  pinMode(echoPin, INPUT);
+  return pulseIn(echoPin, HIGH);
+}
+
+Servo servo_7;
+
+void setup()
+{
+  pinMode(A0, INPUT);
+  pinMode(A1, INPUT);
+  pinMode(A2, INPUT);
+  pinMode(A3, INPUT);
+
+  pinMode(13, OUTPUT);
+  servo_7.attach(7, 500, 2500);
+  pinMode(8, OUTPUT);
+  pinMode(9, INPUT);
+  pinMode(10, OUTPUT);
+}
+
+void loop()
+{
+  // ------ Считывание температуры и влажности ------ //
+  int tempRaw = analogRead(temp_sensor);
+  float voltage = tempRaw * (5.0 / 1024.0);
+  float tempC = (voltage - 0.5) * 100.0; // Перевод в градусы Цельсия
+
+  int waterVal = analogRead(water_sensor);
+
+  // ------ Управление светом (Фоторезистор) ------ //
+  int val1 = analogRead(LDR);
+  if (val1 > 500) {
+    digitalWrite(13, HIGH);
+  } else {
+    digitalWrite(13, LOW);
+  }
+
+  // ------ Вентилятор (Движение ИЛИ Температура > 30°C) ------ //
+  sen2Value = digitalRead(9);
+  if (sen2Value == 1 || tempC > tempFanLimit) {
+    digitalWrite(10, HIGH);
+  } else {
+    digitalWrite(10, LOW);
+  }
+
+  // ------ Сирена / Баззер (Газ ИЛИ Утечка воды ИЛИ Пожар > 55°C) ------ //
+  int val = analogRead(gas_sensor);
+  if (val > limit || waterVal > waterLimit || tempC > tempAlarmLimit) {
+    tone(8, 650);
+    delay(300);
+    noTone(8);
+  } else {
+    noTone(8);
+  }
+
+  // ------ Сервопривод (Ультразвуковой датчик) ------ //
+  sen1Value = 0.01723 * readUltrasonicDistance(6, 6);
+  if (sen1Value < 100) {
+    servo_7.write(90);
+  } else {
+    servo_7.write(0);
+  }
+
+  delay(10);
+}
